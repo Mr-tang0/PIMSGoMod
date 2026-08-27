@@ -261,12 +261,9 @@ func parseData(data []byte, dataType DataType, isHiSpeed bool) (interface{}, err
 		}
 		return int32(binary.BigEndian.Uint32(data)), nil
 	case UInt32:
-		if isHiSpeed {
-			low := binary.BigEndian.Uint16(data[0:2])
-			high := binary.BigEndian.Uint16(data[2:4])
-			return uint32(high)<<16 | uint32(low), nil
-		}
-		return binary.BigEndian.Uint32(data), nil
+		low := binary.BigEndian.Uint16(data[0:2])
+		high := binary.BigEndian.Uint16(data[2:4])
+		return uint32(high)<<16 | uint32(low), nil
 	case Int64:
 		if isHiSpeed {
 			w0 := binary.BigEndian.Uint16(data[0:2])
@@ -347,14 +344,12 @@ func encodeData(value interface{}, dataType DataType, isHiSpeed bool) ([]byte, e
 			return nil, fmt.Errorf("类型不匹配，期望 uint32")
 		}
 		data := make([]byte, 4)
-		if isHiSpeed {
-			low := uint16(v & 0xFFFF)
-			high := uint16(v >> 16)
-			binary.BigEndian.PutUint16(data[0:2], low)
-			binary.BigEndian.PutUint16(data[2:4], high)
-		} else {
-			binary.BigEndian.PutUint32(data, v)
-		}
+
+		low := uint16(v & 0xFFFF)
+		high := uint16(v >> 16)
+		binary.BigEndian.PutUint16(data[0:2], low)
+		binary.BigEndian.PutUint16(data[2:4], high)
+
 		return data, nil
 	case Int64:
 		v, ok := value.(int64)
